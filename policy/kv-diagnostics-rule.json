@@ -1,0 +1,69 @@
+{
+  "if": {
+    "allOf": [
+      { "field": "type", "equals": "Microsoft.KeyVault/vaults" },
+      { "field": "tags['Environment']", "equals": "Production" }
+    ]
+  },
+  "then": {
+    "effect": "[parameters('effect')]",
+    "details": {
+      "type": "Microsoft.Insights/diagnosticSettings",
+      "evaluationDelay": "AfterProvisioning",
+      "existenceCondition": {
+        "allOf": [
+          {
+            "field": "Microsoft.Insights/diagnosticSettings/workspaceId",
+            "equals": "[parameters('logAnalyticsWorkspaceId')]"
+          },
+          {
+            "count": {
+              "field": "Microsoft.Insights/diagnosticSettings/logs[*]",
+              "where": {
+                "allOf": [
+                  { "field": "Microsoft.Insights/diagnosticSettings/logs[*].categoryGroup", "equals": "allLogs" },
+                  { "field": "Microsoft.Insights/diagnosticSettings/logs[*].enabled", "equals": "true" }
+                ]
+              }
+            },
+            "greaterOrEquals": 1
+          }
+        ]
+      },
+      "roleDefinitionIds": [
+        "/providers/Microsoft.Authorization/roleDefinitions/92aaf0da-9dab-42b6-94a3-d43ce8d16293"
+      ],
+      "deployment": {
+        "properties": {
+          "mode": "incremental",
+          "parameters": {
+            "resourceName": { "value": "[field('name')]" },
+            "location": { "value": "[field('location')]" },
+            "workspaceId": { "value": "[parameters('logAnalyticsWorkspaceId')]" }
+          },
+          "template": {
+            "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+            "contentVersion": "1.0.0.0",
+            "parameters": {
+              "resourceName": { "type": "string" },
+              "location": { "type": "string" },
+              "workspaceId": { "type": "string" }
+            },
+            "resources": [
+              {
+                "type": "Microsoft.KeyVault/vaults/providers/diagnosticSettings",
+                "apiVersion": "2021-05-01-preview",
+                "name": "[concat(parameters('resourceName'), '/Microsoft.Insights/policy-allLogs')]",
+                "location": "[parameters('location')]",
+                "properties": {
+                  "workspaceId": "[parameters('workspaceId')]",
+                  "logs": [ { "categoryGroup": "allLogs", "enabled": true } ]
+                }
+              }
+            ]
+          }
+        }
+      }
+    }
+  }
+}

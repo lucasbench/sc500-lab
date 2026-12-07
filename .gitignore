@@ -1,0 +1,7 @@
+# Lab outputs: never commit scans, exports or credentials
+*.snapshot.json
+snapshots/
+reports/
+*.pfx
+*.pem
+.env

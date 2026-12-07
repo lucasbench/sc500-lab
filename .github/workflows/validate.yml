@@ -1,0 +1,52 @@
+# Compiles every Bicep file on each push and PR (no Azure sign-in needed).
+# The what-if job runs only when the repo variables for workload identity
+# federation are set (SC-500 Ch.3.7): no client secret is stored anywhere.
+name: Validate
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build Bicep
+        run: |
+          az bicep install
+          for f in bicep/main.bicep scan-target/main.bicep; do
+            echo "== $f"; az bicep build --file "$f" --stdout > /dev/null
+          done
+      - name: Validate JSON
+        run: |
+          python3 -c "import json,sys;[json.load(open(f)) for f in sys.argv[1:]]" \
+            policy/kv-diagnostics-rule.json policy/kv-diagnostics-params.json scan-target/expected-findings.json
+      - name: Check shell scripts
+        run: bash -n scripts/*.sh policy/*.sh scan-target/*.sh
+      - name: Check the scan checker compiles
+        run: python3 -m py_compile scan-target/check_scan.py
+
+  what-if:
+    if: ${{ vars.AZURE_CLIENT_ID != '' }}
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write      # required for OIDC
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - name: Azure login (federated, no secret)
+        uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      - name: What-if
+        run: |
+          az deployment sub what-if -l eastus -f bicep/main.bicep -p bicep/main.bicepparam \
+            --result-format FullResourcePayloads

@@ -1,0 +1,16 @@
+{
+  "effect": {
+    "type": "String",
+    "metadata": { "displayName": "Effect", "description": "Roll out as AuditIfNotExists, then switch to DeployIfNotExists." },
+    "allowedValues": [ "AuditIfNotExists", "DeployIfNotExists", "Disabled" ],
+    "defaultValue": "AuditIfNotExists"
+  },
+  "logAnalyticsWorkspaceId": {
+    "type": "String",
+    "metadata": {
+      "displayName": "Log Analytics workspace",
+      "description": "Approved workspace resource ID.",
+      "strongType": "omsWorkspace"
+    }
+  }
+}

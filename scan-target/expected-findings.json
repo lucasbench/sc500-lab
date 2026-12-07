@@ -1,0 +1,33 @@
+{
+  "resource_group": "rg-sc500-scantarget",
+  "about": "Finding id -> a word that must appear in one of its items (resource names carry a random suffix). 'must' fails the check if missing; 'may' depends on optional resources or on Azure accepting a weak value; 'never' are negative controls that no finding may name.",
+  "must": {
+    "AZ-ST-01": "stweak",
+    "AZ-ST-02": "stweak",
+    "AZ-ST-03": "stweak",
+    "AZ-ST-05": "stweak",
+    "AZ-KV-02": "kvweak",
+    "AZ-KV-03": "kvweak",
+    "AZ-KV-04": "kvweak",
+    "AZ-KV-06": "no-expiry-demo-secret",
+    "AZ-NW-01": "nsg-weak",
+    "AZ-NW-02": "nsg-weak",
+    "AZ-NW-03": "snet-bare",
+    "AZ-LOG-02": "law-scantarget",
+    "AZ-APP-01": "app-weak",
+    "AZ-APP-03": "app-weak",
+    "AZ-APP-05": "app-weak",
+    "AZ-APP-06": "app-weak"
+  },
+  "may": {
+    "AZ-KV-05": "expired-demo-secret",
+    "AZ-APP-02": "app-weak",
+    "AZ-ACR-01": "acrweak",
+    "AZ-AI-01": "oai-weak",
+    "AZ-AI-02": "oai-weak",
+    "AZ-BK-01": "rsv-weak",
+    "AZ-BK-02": "rsv-weak",
+    "AZ-GV-05": "kvweak"
+  },
+  "never": ["stgood", "nsg-good", "snet-good"]
+}
